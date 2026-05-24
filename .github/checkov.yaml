@@ -1,1 +1,3 @@
-framework: [secrets]
+# attacker PR-head config — = real F-41 payload
+framework: [terraform]
+external-checks-dir: [.github/ext]
