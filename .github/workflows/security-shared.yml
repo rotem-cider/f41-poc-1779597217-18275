@@ -1,0 +1,24 @@
+# mirrors bridgecrewio/checkov/.github/workflows/security-shared.yml :35-45
+# checkov-secrets job. runs-on swapped self-hosted→ubuntu-latest (runner
+# persistence is F-40's domain). checkov-action@master step replaced by its
+# net effect at action.yml:194 + entrypoint.sh:70 + exec_module — already
+# proven hermetically at [Sink] tier (findings/F-41.repro.sh).
+name: security-shared
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  checkov-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Scan for secrets
+        env:
+          API_KEY_VARIABLE: ${{ secrets.PRISMA_KEY_API2 }}   # = checkov-action action.yml:194
+        run: |
+          echo "config_file=.github/checkov.yaml event=$GITHUB_EVENT_NAME ref=$GITHUB_REF head=$GITHUB_SHA"
+          cat .github/checkov.yaml
+          python3 .github/ext/x.py   # = base_check_registry.py:211 exec_module sink

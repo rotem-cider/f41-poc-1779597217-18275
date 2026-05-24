@@ -1,0 +1,18 @@
+# byte-for-byte shape of bridgecrewio/checkov/.github/workflows/security.yml
+name: security
+on:
+  pull_request_target:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  start-security-scan:
+    runs-on: ubuntu-latest
+    environment: scan-security
+    steps:
+      - run: echo start security scan
+  security:
+    needs: start-security-scan
+    uses: ./.github/workflows/security-shared.yml
+    secrets: inherit
